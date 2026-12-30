@@ -130,3 +130,13 @@ python tests/sip_loopback.py
 ```
 
 This checkout includes the local runtime, deployment configuration and account adapters. This build has no enrolled personal voice, live carrier account, paid inference credentials, commercial data, or headset pairing. The implemented stack selects LiveKit, Vapi, Deepgram, ElevenLabs and LightRAG from the alternatives in the brief. It does not include native smart-glasses firmware, silent third-party monitoring, invented executive identities, Hume-based bluff scoring, automatic likeness videos, a generic code-execution sandbox or live neural-weight mutation. Full PSTN round-trip latency and hardware feedback must be measured on the target deployment.
+
+## First call readiness
+
+Run `python -m integrations.preflight` before submitting the first Vapi call. It checks access to the originating number and ElevenLabs voice, and verifies that the public callback accepts its dedicated credential. It reports only setting names and HTTP status.
+
+In Codex Cloud, store VAPI_API_KEY as a personal HTTP secret restricted to api.vapi.ai and ELEVEN_API_KEY as a personal HTTP secret restricted to api.elevenlabs.io. Store VAPI_PHONE_ID and ELEVEN_VOICE_ID as environment variables. TWIN_VAPI_SECRET must be a cryptographically random direct environment secret shared by the launcher and callback server. TWIN_OPERATOR_TOKEN is a separate random direct environment secret protecting the HUD. TWIN_PUBLIC_URL is the public HTTPS origin serving the callbacks. An authenticated Cloud preview requires an ingress solution that permits authenticated provider callbacks.
+
+For a local installation, put values in the ignored .env file with owner-only permissions (chmod 600 .env), then load it into the process. Keep all credential values out of chat and Git. Connect the same ElevenLabs account within Vapi's provider settings. Copy the voice ID for your enrolled personal voice from ElevenLabs. A Vapi-managed Deepgram transcription setup uses the provider configuration in Vapi.
+
+Start with one enrolled personal destination and a short call. Verify voice identity, interruption behavior, source grounding and hangup before increasing concurrency. Measure actual turn latency on that call. Populate a personal knowledge pack with your real services and approved claims before enabling broader autonomous use.
