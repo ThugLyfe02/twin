@@ -1,0 +1,24 @@
+# Linux host networking. Render private credentials with python -m integrations.routes.
+services:
+  redis:
+    image: redis:7.4-alpine
+    network_mode: host
+    command: ["redis-server", "--bind", "127.0.0.1", "--protected-mode", "yes"]
+    restart: unless-stopped
+  livekit:
+    image: livekit/livekit-server:v1.14.1
+    network_mode: host
+    depends_on: [redis]
+    volumes:
+      - ../livekit.yaml:/etc/livekit.yaml:ro
+      - ./generated/keys.yaml:/run/twin/keys.yaml:ro
+    command: ["--config", "/etc/livekit.yaml"]
+    restart: unless-stopped
+  sip:
+    image: livekit/sip:v1.30.0
+    network_mode: host
+    depends_on: [redis,livekit]
+    volumes:
+      - ./generated/sip.yaml:/run/twin/sip.yaml:ro
+    command: ["--config", "/run/twin/sip.yaml"]
+    restart: unless-stopped

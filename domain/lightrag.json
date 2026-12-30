@@ -1,0 +1,71 @@
+{
+  "chunks": [
+    {
+      "content": "Studio costs USD 60 per seat per month, with a five-seat minimum. A 24-month term earns 7% off list. Annual prepayment adds one percentage point.",
+      "source_id": "RATE-01",
+      "file_path": "Example handbook §1"
+    },
+    {
+      "content": "Studio onboarding includes one remote kickoff and an administrator training session. Confirm migration scope separately.",
+      "source_id": "SCOPE-02",
+      "file_path": "Example handbook §2"
+    },
+    {
+      "content": "Northline is the fictional supplier of Studio for internal scenario testing.",
+      "source_id": "OWNER-03",
+      "file_path": "Example handbook §3"
+    }
+  ],
+  "entities": [
+    {
+      "entity_name": "Northline",
+      "entity_type": "Organization",
+      "description": "Fictional supplier for internal rehearsals.",
+      "source_id": "OWNER-03"
+    },
+    {
+      "entity_name": "Studio",
+      "entity_type": "Offering",
+      "description": "The example B2B subscription.",
+      "source_id": "RATE-01"
+    },
+    {
+      "entity_name": "Rate card",
+      "entity_type": "Policy",
+      "description": "Monthly pricing and permitted term trades.",
+      "source_id": "RATE-01"
+    },
+    {
+      "entity_name": "Onboarding",
+      "entity_type": "Term",
+      "description": "Implementation scope for Studio.",
+      "source_id": "SCOPE-02"
+    }
+  ],
+  "relationships": [
+    {
+      "src_id": "Studio",
+      "tgt_id": "Rate card",
+      "description": "Studio costs USD 60 per seat per month, with a five-seat minimum. A 24-month term earns 7% off list. Annual prepayment adds one percentage point.",
+      "keywords": "priced under",
+      "source_id": "RATE-01",
+      "weight": 1.0
+    },
+    {
+      "src_id": "Studio",
+      "tgt_id": "Onboarding",
+      "description": "Studio onboarding includes one remote kickoff and an administrator training session. Confirm migration scope separately.",
+      "keywords": "includes",
+      "source_id": "SCOPE-02",
+      "weight": 1.0
+    },
+    {
+      "src_id": "Northline",
+      "tgt_id": "Studio",
+      "description": "Northline is the fictional supplier of Studio for internal scenario testing.",
+      "keywords": "offers",
+      "source_id": "OWNER-03",
+      "weight": 1.0
+    }
+  ]
+}

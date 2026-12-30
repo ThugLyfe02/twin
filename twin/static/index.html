@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#162626" />
+    <title>Twin · Session room</title>
+    <link rel="stylesheet" href="/static/room.css" />
+    <script defer src="/static/room.js"></script>
+  </head>
+  <body>
+    <aside class="rail">
+      <div class="brand">
+        <span class="mark" aria-hidden="true"
+          ><i></i><i></i><i></i><i></i
+        ></span>
+        twin<span class="slash">/</span>
+      </div>
+      <nav aria-label="Workspace">
+        <button data-view="room" class="nav active">
+          <span>◉</span>Session room</button
+        ><button data-view="library" class="nav">
+          <span>▤</span>Source library</button
+        ><button data-view="review" class="nav">
+          <span>◷</span>Call review
+        </button>
+      </nav>
+      <div class="railfoot">
+        <i class="dot"></i>
+        <div>Internal workspace<small id="railDomain">Local vault</small></div>
+      </div>
+    </aside>
+    <div class="shell">
+      <header class="top">
+        <span>Workspace <b>/</b> <strong id="crumb">Session room</strong></span
+        ><span class="operator"><i class="avatar">OP</i> Operator</span>
+      </header>
+      <main>
+        <div class="heading">
+          <div><h1 id="title">Session room</h1></div>
+          <div class="actions">
+            <button id="batchBtn">Run rehearsal</button
+            ><button class="primary" id="newBtn">+ New session</button>
+          </div>
+        </div>
+        <div id="notice" role="status" hidden></div>
+        <section id="roomView">
+          <div class="metrics">
+            <div>
+              <span class="micro">Open lines</span
+              ><strong id="activeCount">—</strong>
+            </div>
+            <div>
+              <span class="micro">Sessions in vault</span
+              ><strong id="totalCount">—</strong>
+            </div>
+            <div>
+              <span class="micro">Selected mode</span
+              ><strong class="metricText" id="modeMetric">—</strong>
+            </div>
+            <div>
+              <span class="micro">Domain pack</span
+              ><strong class="metricText" id="domainMetric">—</strong>
+            </div>
+          </div>
+          <div class="selector">
+            <label for="callSelect">Session</label
+            ><select id="callSelect"></select
+            ><span class="pill" id="transport"></span>
+          </div>
+          <div id="workspace" class="grid">
+            <article class="panel conversation">
+              <div class="panelhead">
+                <div>
+                  <span class="micro">Conversation</span>
+                  <h2 id="sessionName">Select a session</h2>
+                </div>
+                <span class="state" id="callStatus"></span>
+              </div>
+              <div id="timeline" aria-live="polite"></div>
+              <form id="turnForm" class="composer">
+                <div class="composerTop">
+                  <label for="speaker">Transcript input</label
+                  ><select id="speaker">
+                    <option value="counterparty">Counterparty</option>
+                    <option value="operator">Operator</option>
+                  </select>
+                </div>
+                <textarea
+                  id="utterance"
+                  placeholder="Add a turn to this session…"
+                  maxlength="4000"
+                  required
+                ></textarea>
+                <div class="formbottom">
+                  <small id="inputHint"></small
+                  ><button class="primary">Add turn</button>
+                </div>
+              </form>
+              <div class="tools">
+                <button id="consentBtn">Record consent</button
+                ><button id="modeBtn">Switch mode</button
+                ><button id="bridgeBtn" hidden>Join + transcribe mic</button
+                ><button id="endBtn">End session</button
+                ><button id="briefBtn">Export brief ↓</button>
+              </div>
+            </article>
+            <aside class="stack">
+              <section class="signal">
+                <div class="signalhead">
+                  <span class="micro">Operator cue</span
+                  ><button id="glanceBtn" title="Toggle single-line display">
+                    Focus
+                  </button>
+                </div>
+                <h2 id="cue">Waiting for a turn.</h2>
+                <div class="signalfoot">
+                  <span id="silence"></span
+                  ><button id="listenBtn" title="Read the cue to this device">
+                    Enable whisper
+                  </button>
+                </div>
+              </section>
+              <section class="panel card">
+                <div class="cardtop">
+                  <h3>Evidence</h3>
+                  <span id="evidenceBadge" class="pill"></span>
+                </div>
+                <div id="evidence"></div>
+              </section>
+              <section class="panel card">
+                <div class="cardtop">
+                  <h3>Shared quotes</h3>
+                  <button class="textbtn" id="offerBtn">+ Quote</button>
+                </div>
+                <div id="offers"></div>
+              </section>
+              <section class="panel card">
+                <div class="cardtop">
+                  <h3>Commitments</h3>
+                  <button class="textbtn" id="noteBtn">+ Note</button>
+                </div>
+                <div id="notes"></div>
+              </section>
+            </aside>
+          </div>
+          <div class="lower">
+            <section class="panel card">
+              <div class="cardtop">
+                <h3>Deal worksheet</h3>
+                <span class="pill">USD</span>
+              </div>
+              <form class="flexform" id="priceForm">
+                <label
+                  >Seats<input
+                    type="number"
+                    id="seats"
+                    min="1"
+                    max="100000"
+                    value="10"
+                    required /></label
+                ><label
+                  >Monthly benefit (optional)<input
+                    type="number"
+                    id="benefit"
+                    min="0"
+                    step="0.01"
+                    placeholder="USD" /></label
+                ><button>Calculate</button>
+              </form>
+              <div id="terms"></div>
+              <button id="simBtn" class="textbtn">Model a budget range</button
+              ><button id="pdfBtn" class="textbtn">Export proposal ↓</button>
+            </section>
+            <section class="panel card">
+              <div class="cardtop"><h3>Contact memory</h3></div>
+              <div id="recall"></div>
+              <div id="dossier"></div>
+              <button id="dossierBtn" class="textbtn">
+                Look up campaign sources</button
+              ><button id="stakeBtn" class="textbtn">Stakeholder brief</button
+              ><button id="draftBtn" class="textbtn">
+                Create follow-up draft
+              </button>
+            </section>
+          </div>
+        </section>
+        <section id="libraryView" hidden>
+          <div class="panel card">
+            <div class="cardtop">
+              <h2>Domain sources</h2>
+              <span class="pill" id="packID"></span>
+            </div>
+            <form id="searchForm" class="search">
+              <input
+                id="query"
+                aria-label="Search domain sources"
+                placeholder="Ask a question or find a source"
+                required
+              /><button class="primary">Search</button>
+            </form>
+            <div id="searchResult"></div>
+            <div id="libraryList"></div>
+          </div>
+        </section>
+        <section id="reviewView" hidden>
+          <div class="lower">
+            <section class="panel card">
+              <div class="cardtop"><h2>Daily replay</h2></div>
+              <p>
+                Evaluate clarification prompts against unresolved turns in
+                today’s completed sessions.
+              </p>
+              <button id="arenaBtn" class="primary">Run replay</button>
+              <div id="arenaResult"></div>
+            </section>
+            <section class="panel card">
+              <h2>Vault integrity</h2>
+              <p>Verify the signatures and ordering of saved call events.</p>
+              <button id="auditBtn">Verify vault</button>
+              <div id="auditResult"></div>
+            </section>
+            <section class="panel card">
+              <h2>Hold queue</h2>
+              <p>
+                Race five synthetic PBX lines and release the remaining lines
+                when a supervisor confirms.
+              </p>
+              <button id="queueBtn">Test queue handoff</button>
+              <div id="queueResult"></div>
+            </section>
+          </div>
+        </section>
+      </main>
+    </div>
+    <dialog id="modal">
+      <form id="dialogForm">
+        <div class="cardtop">
+          <h2 id="modalTitle"></h2>
+          <button
+            type="button"
+            class="iconbtn"
+            id="dismiss"
+            aria-label="Close dialog"
+          >
+            ×
+          </button>
+        </div>
+        <div id="fields"></div>
+        <div class="modalactions">
+          <button type="button" id="cancel">Cancel</button
+          ><button id="submit" class="primary">Save</button>
+        </div>
+        <p class="err" id="dialogError" role="status"></p>
+      </form>
+    </dialog>
+  </body>
+</html>

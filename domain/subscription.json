@@ -1,0 +1,84 @@
+{
+  "id": "northline-demo-v1",
+  "name": "Northline / example subscription",
+  "sample": true,
+  "entity_types": ["Organization", "Offering", "Policy", "Term", "Source"],
+  "entities": [
+    {
+      "id": "Northline",
+      "type": "Organization",
+      "description": "Fictional supplier for internal rehearsals."
+    },
+    {
+      "id": "Studio",
+      "type": "Offering",
+      "description": "The example B2B subscription."
+    },
+    {
+      "id": "Rate card",
+      "type": "Policy",
+      "description": "Monthly pricing and permitted term trades."
+    },
+    {
+      "id": "Onboarding",
+      "type": "Term",
+      "description": "Implementation scope for Studio."
+    }
+  ],
+  "currency": "USD",
+  "pricing": {
+    "source": "RATE-01",
+    "monthly_seat": "60.00",
+    "min_seats": 5,
+    "terms": [
+      { "months": 12, "discount_bps": 0 },
+      { "months": 24, "discount_bps": 700 }
+    ],
+    "annual_prepay_bps": 100
+  },
+  "chunks": [
+    {
+      "id": "RATE-01",
+      "title": "Studio rate card",
+      "locator": "Example handbook §1",
+      "subject": "Studio",
+      "object": "Rate card",
+      "relation": "priced under",
+      "review": 1.0,
+      "text": "Studio costs USD 60 per seat per month, with a five-seat minimum. A 24-month term earns 7% off list. Annual prepayment adds one percentage point.",
+      "questions": [
+        "How much does Studio cost?",
+        "What is the price?",
+        "What are your payment terms?",
+        "Can we trade term for price?",
+        "What is the minimum seat count?"
+      ]
+    },
+    {
+      "id": "SCOPE-02",
+      "title": "Implementation scope",
+      "locator": "Example handbook §2",
+      "subject": "Studio",
+      "object": "Onboarding",
+      "relation": "includes",
+      "review": 1.0,
+      "text": "Studio onboarding includes one remote kickoff and an administrator training session. Confirm migration scope separately.",
+      "questions": [
+        "What does onboarding include?",
+        "Is migration included?",
+        "What is included in implementation?"
+      ]
+    },
+    {
+      "id": "OWNER-03",
+      "title": "Service ownership",
+      "locator": "Example handbook §3",
+      "subject": "Northline",
+      "object": "Studio",
+      "relation": "offers",
+      "review": 1.0,
+      "text": "Northline is the fictional supplier of Studio for internal scenario testing.",
+      "questions": ["Who supplies Studio?"]
+    }
+  ]
+}

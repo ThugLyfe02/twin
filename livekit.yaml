@@ -1,0 +1,13 @@
+# LiveKit server. The separate SIP service and LiveKit dispatch rules route PSTN traffic.
+port: 7880
+bind_addresses: ["0.0.0.0"]
+rtc:
+  tcp_port: 7881
+  port_range_start: 50000
+  port_range_end: 50100
+  use_external_ip: true
+redis:
+  address: 127.0.0.1:6379
+key_file: /run/twin/keys.yaml
+logging:
+  level: info
