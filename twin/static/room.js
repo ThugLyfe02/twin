@@ -174,6 +174,12 @@ function display(c) {
   const changed = !state.call || state.call.id !== c.id;
   if (changed) $("dossier").replaceChildren();
   state.call = c;
+  $("practiceBtn").hidden =
+    c.status !== "active" || !["internal", "rehearsal"].includes(c.transport);
+  if (state.view === "desk") {
+    if (changed || c.outcome === "revoked") run(loadDesk)();
+    else $("reloadDesk").textContent = "Refresh updates";
+  }
   const active = c.status === "active",
     turns = c.events.filter((e) => e.kind === "turn"),
     last = turns.at(-1),
@@ -740,12 +746,15 @@ function setView(v) {
     room: "Session room",
     library: "Source library",
     review: "Call review",
+    desk: "Campaign",
   }[v];
   $("title").textContent = $("crumb").textContent = title;
-  for (const p of ["room", "library", "review"]) $(p + "View").hidden = p !== v;
+  for (const p of ["room", "library", "review", "desk"])
+    $(p + "View").hidden = p !== v;
   document
     .querySelectorAll(".nav")
     .forEach((n) => n.classList.toggle("active", n.dataset.view === v));
+  if (v === "desk") run(loadDesk)();
   if (v === "library") run(library)();
 }
 document

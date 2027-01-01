@@ -746,3 +746,47 @@ body.focused .stack {
 body.focused .signal h2 {
   max-width: none;
 }
+#deskTabs,
+.deskActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 14px;
+}
+#deskContent {
+  display: grid;
+  gap: 16px;
+  margin-top: 18px;
+}
+#deskContent .listrow {
+  padding: 15px 0;
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+#deskContent small,
+#summary {
+  font-size: 13px;
+  line-height: 1.8;
+  color: var(--muted);
+}
+#deskContent progress {
+  width: min(440px, 100%);
+  accent-color: #246146;
+}
+#deskContent summary {
+  cursor: pointer;
+  padding: 12px 0;
+}
+#deskContent input,
+#deskContent select {
+  max-width: 100%;
+  margin: 0 8px 10px 0;
+}
+@media (max-width: 600px) {
+  .rail {
+    flex-wrap: wrap;
+  }
+  .rail nav {
+    flex-wrap: wrap;
+  }
+}

@@ -528,4 +528,7 @@ def make_app(room=None, demo=True):
             vault.event(id, "vapi-ended", "end", {"outcome": "completed"})
         return {"ok": True}
 
+    from .desk import install
+
+    install(app, room)
     return app

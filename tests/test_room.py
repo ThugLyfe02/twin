@@ -250,3 +250,55 @@ class System(unittest.TestCase):
         self.assertEqual((directory / "keys.yaml").stat().st_mode & 0o777, 0o600)
         with self.assertRaises(ValueError):
             render(directory, "test", "a" * 40, "+12025550100", ["0.0.0.0/0"], None)
+
+    def test_campaign_audit_and_conflicts(self):
+        self.consent()
+        url = "/api/desk/" + self.call
+        data = {
+            "kind": "task",
+            "key": "first",
+            "owner": "Sam",
+            "text": "Follow up",
+            "due": "2030-01-01",
+        }
+        self.client.post(url + "/decision", json=data).raise_for_status()
+        self.assertEqual(
+            self.client.post(
+                url + "/decision", json={**data, "owner": "Alex"}
+            ).status_code,
+            409,
+        )
+        task = self.client.get(url).json()["decisions"][0]
+        self.client.post(
+            url + "/decision", json={**data, "done": True, "version": task["version"]}
+        ).raise_for_status()
+        self.assertTrue(self.client.get(url).json()["decisions"][0]["done"])
+        self.v.event(self.call, "end", "end", {"outcome": "won"})
+        job = self.client.get(url).json()["jobs"][0]
+        action = {"action": "queue", "id": job["id"], "revision": job["revision"]}
+        self.client.post(url + "/dispatch", json=action).raise_for_status()
+        self.assertEqual(
+            self.client.post(
+                url + "/dispatch", json={**action, "action": "cancel"}
+            ).status_code,
+            409,
+        )
+        self.assertTrue(self.v.verify()["verified"])
+
+    def test_campaign_isolation_and_practice(self):
+        self.consent()
+        url = "/api/desk/" + self.call
+        other = self.v.create("hidden", "other", "round", "rehearsal")
+        self.v.event(other, "ok", "consent", {"basis": "test"})
+        data = {
+            "nonce": "02074950-e266-4cdb-a4de-acd572fa69c4",
+            "text": "What is the price?",
+        }
+        for _ in range(2):
+            result = self.client.post(url + "/practice", json=data).json()
+            self.assertIn("60 per seat", result["answer"])
+        view = self.client.get(url).json()
+        self.assertEqual(len(view["turns"]), 2)
+        self.assertEqual(len(view["calls"]), 1)
+        self.v.event(self.call, "end", "revoke", {"outcome": "revoked"})
+        self.assertEqual(self.client.get(url).status_code, 409)

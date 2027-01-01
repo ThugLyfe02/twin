@@ -7,6 +7,7 @@
     <title>Twin · Session room</title>
     <link rel="stylesheet" href="/static/room.css" />
     <script defer src="/static/room.js"></script>
+    <script defer src="/static/desk.js"></script>
   </head>
   <body>
     <aside class="rail">
@@ -24,6 +25,7 @@
         ><button data-view="review" class="nav">
           <span>◷</span>Call review
         </button>
+        <button data-view="desk" class="nav"><span>▦</span>Campaign</button>
       </nav>
       <div class="railfoot">
         <i class="dot"></i>
@@ -44,6 +46,17 @@
           </div>
         </div>
         <div id="notice" role="status" hidden></div>
+        <section id="deskView" hidden>
+          <div class="panel card">
+            <div class="cardtop">
+              <h2 id="campaignTitle">Campaign</h2>
+              <button id="reloadDesk">Refresh</button>
+            </div>
+            <div id="summary"></div>
+            <div id="deskTabs"></div>
+          </div>
+          <div id="deskContent"></div>
+        </section>
         <section id="roomView">
           <div class="metrics">
             <div>
@@ -102,6 +115,8 @@
                 ><button id="modeBtn">Switch mode</button
                 ><button id="bridgeBtn" hidden>Join + transcribe mic</button
                 ><button id="endBtn">End session</button
+                ><button id="practiceBtn">Ask Twin</button
+                ><button id="deskBtn">Campaign</button
                 ><button id="briefBtn">Export brief ↓</button>
               </div>
             </article>

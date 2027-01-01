@@ -140,3 +140,27 @@ In Codex Cloud, store VAPI_API_KEY as a personal HTTP secret restricted to api.v
 For a local installation, put values in the ignored .env file with owner-only permissions (chmod 600 .env), then load it into the process. Keep all credential values out of chat and Git. Connect the same ElevenLabs account within Vapi's provider settings. Copy the voice ID for your enrolled personal voice from ElevenLabs. A Vapi-managed Deepgram transcription setup uses the provider configuration in Vapi.
 
 Start with one enrolled personal destination and a short call. Verify voice identity, interruption behavior, source grounding and hangup before increasing concurrency. Measure actual turn latency on that call. Populate a personal knowledge pack with your real services and approved claims before enabling broader autonomous use.
+
+## Campaign workspace
+
+Open **Campaign** from a consented session. The workspace groups sessions by campaign and transport. Use **Refresh updates** to apply new activity while preserving your current search or comparison until you are ready.
+
+| Tool | How to use it |
+| --- | --- |
+| Session objectives | Save a target outcome and walk-away condition before speaking. These are operator notes. |
+| Decision makers | Record each stakeholder's role and outstanding concern. |
+| Ask Twin | In an open internal session, enter a question to rehearse the actual answer policy and save both turns. |
+| Campaign transcript | Search all included sessions by name or text and filter by speaker. |
+| Bookmarks | Annotate an exact turn and revisit it through the Bookmarks filter. |
+| Speaking share | Compare transcribed word counts by role. This measures words, not elapsed speaking time. |
+| Review signals | Inspect budget, timing, approval and cancellation keywords alongside audio clipping events when available. |
+| Verification queue | Record the answer and source for a flagged question. This is a review note and does not publish new voice claims. |
+| Quote comparison | Rank current offers for matching currency and scope, then expand the revision history to inspect the source. |
+| Budget matching | Enter seat count, annual budget and minimum revenue. Save acceptable options with the rate card reference. |
+| Action list | Assign a turn or commitment to an owner, set a due date and track completion or overdue work. |
+| Calendar export | Download open tasks as all-day events in an ICS file. |
+| Campaign outcomes | See session counts by outcome and reopen individual histories. |
+| Outbox | Review and edit automatic drafts, queue or cancel them, and retry failed delivery. A separate workflow worker handles transmission. |
+| Setup | Inspect which settings are present without displaying their values. Run the CLI preflight for provider verification. |
+
+Decisions and delivery changes append signed events. Version checks reject stale edits. The campaign snapshot reads all included history into memory, so very large campaigns may need pagination. Rehearsal data stays separate from provider calls. If you explicitly queue a draft, the configured workflow worker can transmit it.
