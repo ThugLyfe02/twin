@@ -54,6 +54,7 @@ async function loadDesk() {
   $("deskTabs").replaceChildren();
   const pages = {
     Prepare: prepare,
+    "My Twin": () => run(personalPage)(),
     Transcript: transcript,
     Review: reviewDesk,
     Quotes: quotes,

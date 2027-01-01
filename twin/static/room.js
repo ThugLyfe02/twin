@@ -299,6 +299,20 @@ function display(c) {
       );
     }
   }
+  if (advice?.personal) {
+    const p = advice.personal;
+    $("evidence").append(
+      row(
+        p.mode + " · " + p.action + " · " + p.topic,
+        p.why +
+          " · policy " +
+          p.version +
+          (p.rate_source ? " · " + p.rate_source : ""),
+      ),
+    );
+    if (p.mode === "active" && advice.status === "VERIFY")
+      $("cue").textContent = p.line;
+  }
   if (advice?.audio)
     $("evidence").append(
       node(

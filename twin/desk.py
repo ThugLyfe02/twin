@@ -15,7 +15,7 @@ from pydantic import BaseModel, Field
 
 from integrations.preflight import REQUIRED
 
-from .advisor import consult, reply
+from .advisor import consult, delivered, reply
 from .store import Conflict, canonical
 
 
@@ -273,4 +273,5 @@ def install(app, room):
         turn = await consult(room, call, str(d.nonce), "counterparty", d.text)
         answer = reply(room, turn)
         room.turn(call, "reply:" + str(d.nonce), "assistant", answer)
+        delivered(room, call, turn)
         return {"answer": answer, "evidence": turn["evidence"]}

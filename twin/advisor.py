@@ -6,6 +6,7 @@ import os
 
 import httpx
 
+from .personal import memory, proposal_cue, recommend
 from .runtime import spoken_reply
 from .store import Conflict
 
@@ -95,6 +96,12 @@ async def consult(room, call, nonce, speaker, text, metrics=None):
     with room.vault.db(True) as db:
         if room.vault._get(db, call)["status"] != "active":
             raise Conflict("Call has ended")
+        context = memory(db, room.vault._get(db, call))
+        if context["policy"]["mode"] != "paused":
+            advice["personal"] = recommend(context, text)
+            if backend == "local rules":
+                proposal_cue(room, context, text, advice["personal"])
+        advice["turn_nonce"] = nonce
         key = "advice:" + call + ":" + nonce
         inserted = db.execute(
             "INSERT OR IGNORE INTO jobs VALUES(?,?)", (key, json.dumps(advice))
@@ -110,6 +117,27 @@ async def consult(room, call, nonce, speaker, text, metrics=None):
 
 def reply(room, turn):
     advice = turn.get("advice")
+    if (
+        advice
+        and (choice := advice.get("personal"))
+        and choice["mode"] == "active"
+        and advice["status"] == "VERIFY"
+    ):
+        if choice.get("offer"):
+            return choice["line"]
+        return "I need to verify that. " + choice["line"]
     if advice and advice["status"] == "VERIFY" and advice["backend"] != "local rules":
         return "I need to verify that. " + advice["question"]
     return spoken_reply(room, turn)
+
+
+def delivered(room, call, turn):
+    advice = turn.get("advice", {})
+    choice = advice.get("personal")
+    if choice and choice["mode"] == "active" and advice["status"] == "VERIFY":
+        room.vault.event(
+            call,
+            "used:" + advice["turn_nonce"],
+            "strategy_used",
+            {k: choice[k] for k in ("topic", "action", "version")},
+        )

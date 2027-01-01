@@ -531,4 +531,7 @@ def make_app(room=None, demo=True):
     from .desk import install
 
     install(app, room)
+    from .personal import install_personal
+
+    install_personal(app, room)
     return app

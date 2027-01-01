@@ -302,3 +302,113 @@ class System(unittest.TestCase):
         self.assertEqual(len(view["calls"]), 1)
         self.v.event(self.call, "end", "revoke", {"outcome": "revoked"})
         self.assertEqual(self.client.get(url).status_code, 409)
+
+    def test_personal_shadow_active_and_reversal(self):
+        self.consent()
+        url = "/api/personal/" + self.call
+        practice = "/api/desk/" + self.call + "/practice"
+
+        def ask():
+            import uuid
+
+            return self.client.post(
+                practice,
+                json={"text": "Can you discount this?", "nonce": str(uuid.uuid4())},
+            ).json()["answer"]
+
+        prefs = {"rules": {"price": "escalate"}, "style": "warm"}
+        self.client.post(
+            url + "/policy", json={"version": 0, "policy": prefs}
+        ).raise_for_status()
+        self.assertNotIn("human review", ask())
+        m = self.client.get(url).json()
+        patch = {"version": m["version"], "policy": {**prefs, "mode": "active"}}
+        self.client.post(url + "/policy", json=patch).raise_for_status()
+        self.assertEqual(self.client.post(url + "/policy", json=patch).status_code, 409)
+        self.assertIn("human review", ask())
+        self.v.event(self.call, "end", "end", {"outcome": "won"})
+        self.assertEqual(self.client.get(url).json()["samples"][0]["outcome"], "won")
+        self.client.post(
+            url + "/result",
+            json={"version": 0, "outcome": "lost", "reason": "Buyer cancelled"},
+        ).raise_for_status()
+        samples = self.client.get(url).json()["samples"]
+        self.assertEqual([x["outcome"] for x in samples], ["lost"])
+        self.assertTrue(self.v.verify()["verified"])
+
+    def test_personal_import_and_boundaries(self):
+        self.consent()
+        url = "/api/personal/" + self.call
+
+        def predict():
+            return self.client.post(
+                url + "/simulate", json={"text": "What discount can we get?"}
+            ).json()
+
+        examples = [
+            {
+                "key": str(i),
+                "when": "2024-01-01",
+                "action": "clarify" if i < 5 else "hold",
+                "topic": "price",
+                "outcome": "won" if i < 5 else "lost",
+                "reason": "closed deal",
+            }
+            for i in range(10)
+        ]
+        for n in [10, 0]:
+            self.assertEqual(
+                self.client.post(url + "/import", json={"examples": examples}).json()[
+                    "added"
+                ],
+                n,
+            )
+        self.assertEqual(predict()["action"], "clarify")
+        conflict = [{**examples[0], "key": "new"}, {**examples[0], "reason": "changed"}]
+        self.assertEqual(
+            self.client.post(url + "/import", json={"examples": conflict}).status_code,
+            409,
+        )
+        self.assertEqual(len(predict()["sources"]), 10)
+        self.client.post(
+            url + "/policy",
+            json={"version": 0, "policy": {"rules": {"price": "trade"}, "floor": 7000}},
+        ).raise_for_status()
+        self.assertEqual(predict()["action"], "hold")
+        offers = self.client.post(
+            url + "/deal", json={"seats": 10, "budget": 6900}
+        ).json()
+        self.assertTrue(all(x["blocked"] for x in offers["options"]))
+        other = self.v.create("Vendor", "account:a", "round", "rehearsal")
+        self.v.event(other, "consent", "consent", {"basis": "fixture"})
+        self.assertFalse(self.client.get("/api/personal/" + other).json()["samples"])
+
+    def test_personal_conditional_counteroffer(self):
+        self.consent()
+        url = "/api/personal/" + self.call
+        self.client.post(
+            url + "/policy",
+            json={
+                "version": 0,
+                "policy": {
+                    "mode": "active",
+                    "discount": 8,
+                    "months": 24,
+                    "floor": 6600,
+                },
+            },
+        ).raise_for_status()
+
+        def ask(text):
+            import uuid
+
+            return self.client.post(
+                "/api/desk/" + self.call + "/practice",
+                json={"nonce": str(uuid.uuid4()), "text": text},
+            ).json()["answer"]
+
+        self.assertIn("6624.00", ask("Our annual budget is USD 6650 for 10 seats."))
+        self.assertNotIn("6624.00", ask("Our annual budget is USD 6300 for 10 seats."))
+        self.assertNotIn(
+            "6624.00", ask("Our annual budget is USD 6650 for 10 seats. Sign now.")
+        )

@@ -9,7 +9,7 @@ from livekit.agents import AutoSubscribe, JobContext, WorkerOptions, cli, stt
 from livekit.plugins import deepgram, elevenlabs
 
 from integrations.audio import Levels
-from twin.advisor import consult, reply
+from twin.advisor import consult, delivered, reply
 from twin.runtime import open_room
 from twin.store import Conflict
 
@@ -111,6 +111,7 @@ async def entrypoint(ctx: JobContext):
                 ):
                     answer = reply(room, turn)
                     await speak(answer)
+                    await asyncio.to_thread(delivered, room, call, turn)
                     await asyncio.to_thread(
                         room.turn, call, uuid.uuid4().hex, "assistant", answer
                     )

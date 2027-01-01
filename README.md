@@ -164,3 +164,25 @@ Open **Campaign** from a consented session. The workspace groups sessions by cam
 | Setup | Inspect which settings are present without displaying their values. Run the CLI preflight for provider verification. |
 
 Decisions and delivery changes append signed events. Version checks reject stale edits. The campaign snapshot reads all included history into memory, so very large campaigns may need pagination. Rehearsal data stays separate from provider calls. If you explicitly queue a draft, the configured workflow worker can transmit it.
+
+## My Twin
+
+Select a consented session and open **Campaign → My Twin**. Policies, decisions and results are scoped to that campaign and transport. One operator owns each workspace. Use a dedicated internal campaign to calibrate your choices. An empty history uses defaults. No real deals are bundled.
+
+1. **Negotiation policy** sets a minimum annual revenue, maximum discount and longest acceptable term. Defaults allow zero discount, 12 months and no positive floor.
+2. **Communication style** selects direct or warm versions of reviewed questions.
+3. **Standing instructions** assign clarify, hold, trade or escalate to pricing, timing, approval, scope or other topics. Automatic releases the override.
+4. **Shadow mode** privately displays the proposed action while the standard reply runs. Active applies it to verification follow-ups. Paused bypasses personal advice.
+5. **Offer ranking** compares eligible terms by annual revenue, total value or first installment. The calculator explains each rejection. Limits apply to this calculator and the personal counteroffer path. Check separate PDF and settlement tools independently.
+6. **Conditional counteroffers** use a narrow input format. With the sample pack, set 8% maximum discount, 24 months maximum, a USD 6600 floor and trade for price. Try “Our annual budget is USD 6650 for 10 seats.” in the simulator. In active mode with the local rules engine, Ask Twin proposes USD 6624 per year conditional on annual prepayment and a 24-month term. The optional remote critic path keeps numeric offers in the simulator. This never signs a contract.
+7. **Turn coaching** lets you select a counterparty turn, record your preferred action and explain your choice. The reason is a private note. Behavioral learning uses the structured labels.
+8. **Contact recall** prefers the latest eligible correction for a returning contact in the same scope. An explicit rule takes precedence. Lost choices lose contact priority.
+9. **History import** accepts a JSON array of up to 500 deals. Use stable keys, one decision per deal. Duplicate identical rows are ignored. Conflicting identifiers reject the batch atomically. The template shows the format.
+10. **Outcome learning** computes (wins + 2) / (wins + losses + 4) for each strategy. One case contributes at most one vote per topic. Unknown results stay outside the denominator. Five resolved cases per competing action and a 0.10 score gap are the default thresholds. Scores are descriptive associations, not causal effects or closing probabilities.
+11. **Delayed outcomes** allow an operator to record a later win, loss or unknown result after hangup. The original call outcome remains visible in Campaign. My Twin uses the latest corrected result. Active practice and LiveKit playback record the strategy used on verification turns. Vapi model callbacks cannot establish playback, so use Teach for those calls.
+12. **Decision explanations** expose the selected action, policy version, matching source events and competing scores. Simulator inputs do not enter learning history.
+13. **Decision replay** compares the current policy against recorded choices in date order, excluding the target deal from earlier examples. This measures consistency with recorded actions, including observed actions. It is not an independent evaluation of the operator or a time-accurate reconstruction of earlier policies.
+14. **Lesson revision and exclusion** replace or withdraw a coached example while preserving its event history. An operator correction supersedes observed behavior for that session and topic.
+15. **Policy rollback** restores a prior configuration as a new signed event. Stale edits are rejected. Revoking the underlying session removes its contributions from future decisions, including policies and imports attached to it.
+
+The engine rebuilds decisions from the current vault on each applicable turn. No model weights are updated. Reviewed excerpts still take precedence over personalized follow-ups. Test with representative objections and compare the proposed responses with your own before activating a policy. Use a separate campaign for each materially different product or negotiation role.
