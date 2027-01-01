@@ -222,8 +222,14 @@ def learn(db, c, labels, explicit):
     rows, flags = history(db, c)
     valid = [x for x in rows if not flags.get(x["seq"])]
     results = {}
+    first_close = {}
+    quality = Counter()
     for x in sorted(valid, key=lambda x: x["when"]):
         if x["channel"] == "outcome":
+            if x["deal"] in results:
+                quality["revisions"] += 1
+            if x["outcome"] in ("won", "lost"):
+                first_close.setdefault(x["deal"], x["when"])
             results[x["deal"]] = x
     latest = {}
     channels = {}
@@ -232,7 +238,14 @@ def learn(db, c, labels, explicit):
             continue
         channels.setdefault(x["channel"], []).append(x)
         if x["action"] and x["topic"] != "other":
-            latest[x["deal"], x["topic"]] = x
+            close = first_close.get(x["deal"])
+            if close and x["when"] >= close:
+                quality["same_day" if x["when"] == close else "after_close"] += 1
+                continue
+            key = x["deal"], x["topic"]
+            if key in latest:
+                quality["superseded"] += 1
+            latest[key] = x
     examples = []
     for (deal, topic), x in latest.items():
         native = x["channel"] == "operator"
@@ -252,6 +265,7 @@ def learn(db, c, labels, explicit):
                 "same_contact": False,
                 "imported": False,
                 "inferred": True,
+                "channel": x["channel"],
                 "outcome": outcome if outcome in ("won", "lost") else "unknown",
                 "when": max(
                     x["when"],
@@ -273,6 +287,7 @@ def learn(db, c, labels, explicit):
         }
     return examples, {
         "profiles": profiles,
+        "quality": dict(quality),
         "records": [
             {
                 "seq": x["seq"],

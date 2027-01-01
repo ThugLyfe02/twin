@@ -188,7 +188,23 @@ async function loadOverview() {
     health.append(line);
   }
   health.append(node("small", "Reports from the 15-minute sync worker"));
+  if (d.scheduler && d.scheduler.status !== "unseen")
+    health.append(
+      node(
+        "small",
+        "Scheduled scans · " +
+          d.scheduler.status +
+          " · " +
+          d.scheduler.failures +
+          " failed or interrupted in " +
+          d.scheduler.runs +
+          " runs · " +
+          d.scheduler.added +
+          " added",
+      ),
+    );
   showEvidence();
+  await loadLab();
   drawSpectra();
 }
 window.addEventListener("resize", drawSpectra);
@@ -196,3 +212,147 @@ setInterval(() => {
   if (state.view === "overview" && !document.hidden && !$("modal").open)
     run(loadOverview)();
 }, 15000);
+
+let labTicket = 0;
+async function loadLab() {
+  const ticket = ++labTicket,
+    call = pulseData.call,
+    body = $("labBody"),
+    download = $("labExport");
+  download.disabled = true;
+  if (!call) {
+    body.textContent = "Choose a consented session to begin.";
+    return;
+  }
+  const params = new URLSearchParams({
+    topic: $("labTopic").value,
+    source: $("labSource").value,
+    days: $("labDays").value,
+  });
+  const data = await api(
+    "/api/personal/" + encodeURIComponent(call) + "/effectiveness?" + params,
+  );
+  if (ticket !== labTicket || call !== pulseData.call) return;
+  const pct = (x) => (x === null ? "—" : Math.round(x * 100) + "%");
+  const fmt = (x) => x.map(pct).join(" – ");
+  const title = data.leader
+    ? "Observed lead · " + data.leader
+    : "No reliable lead";
+  body.replaceChildren(
+    node("b", title),
+    node(
+      "p",
+      data.closed +
+        " closed / " +
+        data.cases +
+        " distinct cases · minimum " +
+        data.minimum +
+        " closed per tactic",
+    ),
+  );
+  const csv = [
+    [
+      "topic",
+      "channel",
+      "days",
+      "action",
+      "wins",
+      "losses",
+      "unknown",
+      "rate",
+      "wilson_low",
+      "wilson_high",
+      "still_needed",
+    ],
+  ];
+  for (const r of data.ranks) {
+    const line = node("div", null, "labRow"),
+      track = node("div", null, "labTrack");
+    if (r.rate !== null) {
+      const interval = node("div");
+      interval.style.left = r.interval[0] * 100 + "%";
+      interval.style.width = (r.interval[1] - r.interval[0]) * 100 + "%";
+      const point = node("i");
+      point.style.left = r.rate * 100 + "%";
+      track.append(interval, point);
+    }
+    line.append(
+      node("b", r.action),
+      node("span", r.won + "W · " + r.lost + "L · " + r.unknown + " open"),
+      track,
+      node("strong", pct(r.rate)),
+      node("span", r.rate === null ? "No closes" : fmt(r.interval)),
+      node("small", r.needed ? r.needed + " more needed" : "Sample reached"),
+    );
+    body.append(line);
+    csv.push([
+      data.topic,
+      data.channel,
+      data.days,
+      r.action,
+      r.won,
+      r.lost,
+      r.unknown,
+      r.rate,
+      ...r.interval,
+      r.needed,
+    ]);
+  }
+  body.append(
+    node(
+      "p",
+      "Dots show win rates. Bands show 95% Wilson intervals. Historical associations cannot prove a tactic caused a win.",
+    ),
+  );
+  for (const warning of data.blocks)
+    body.append(node("div", warning, "labWarning"));
+  const v = data.validation;
+  if (v)
+    body.append(
+      node(
+        "p",
+        "Time check · " +
+          v.earlier +
+          " earlier deals · " +
+          v.later +
+          " from " +
+          v.from +
+          " · earlier candidate " +
+          (v.candidate || "undetermined"),
+      ),
+    );
+  const q = data.quality;
+  body.append(
+    node(
+      "small",
+      "Whole campaign and transport · " +
+        (q.same_day || 0) +
+        " close-day and " +
+        (q.after_close || 0) +
+        " later tactic records withheld · " +
+        (q.superseded || 0) +
+        " earlier observations replaced · " +
+        (q.revisions || 0) +
+        " outcome revisions" +
+        (pulseData.intake
+          ? " · Last webhook " +
+            new Date(pulseData.intake.at * 1000).toLocaleString()
+          : ""),
+    ),
+  );
+  download.disabled = false;
+  download.onclick = () => {
+    const link = node("a");
+    link.href = URL.createObjectURL(
+      new Blob([csv.map((row) => row.join(",")).join("\r\n")], {
+        type: "text/csv",
+      }),
+    );
+    link.download =
+      "twin-" + data.topic + "-" + data.channel + "-" + data.days + ".csv";
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+  };
+}
+for (const key of ["labTopic", "labSource", "labDays"])
+  document.getElementById(key).onchange = () => run(loadLab)();

@@ -318,3 +318,70 @@ progress::-webkit-progress-value {
     flex-shrink: 0;
   }
 }
+#lab {
+  margin-bottom: 16px;
+}
+#lab .pulseToolbar,
+#labFilters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+#labBody > b {
+  font-size: 19px;
+  color: #5144b8;
+}
+#labBody p,
+#labBody small {
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+.labRow {
+  display: grid;
+  grid-template-columns: 1fr 1.6fr 2.5fr 0.7fr 1.2fr 1.4fr;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 0;
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+}
+.labRow b {
+  text-transform: capitalize;
+}
+.labTrack {
+  position: relative;
+  height: 7px;
+  background: #eeeef8;
+  border-radius: 6px;
+}
+.labTrack div {
+  position: absolute;
+  border-radius: 5px;
+  background: #b7aff8;
+  height: 100%;
+}
+.labTrack i {
+  position: absolute;
+  top: -3px;
+  height: 13px;
+  width: 13px;
+  margin-left: -6px;
+  border-radius: 50%;
+  background: #5540d3;
+  border: 2px solid white;
+}
+.labWarning {
+  border-left: 3px solid #cc94ff;
+  background: #f8f7ff;
+  padding: 9px 12px;
+  margin: 6px 0;
+  font-size: 13px;
+}
+@media (max-width: 1050px) {
+  .labRow {
+    grid-template-columns: 1fr 1.55fr 1.4fr;
+    gap: 8px;
+    font-size: 12px;
+  }
+}

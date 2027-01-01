@@ -2,6 +2,7 @@
 
 from collections import Counter
 
+from integrations.continuous import health
 from integrations.pulse import sources
 from integrations.selftest import missing
 
@@ -34,6 +35,8 @@ def overview(vault, call=None):
         "results": Counter(cases.values()),
         "unmatched": learning.get("unmatched", 0),
         "missing": missing(),
+        "scheduler": health(vault, call) if call else None,
+        "intake": vault.job("intake:" + call) if call else None,
         "recent": sorted(records, key=lambda r: (r["when"], r["seq"]), reverse=True)[
             :30
         ],

@@ -211,37 +211,16 @@ def recommend(mem, text, exclude=None, topic=None):
     topic = topic or classify(text)
     p = mem["policy"]
     # A deal gets at most one vote per topic, even after many corrections.
-    cases = {}
-    for d in sorted(mem["samples"], key=lambda x: x["version"]):
-        if d["topic"] == topic and not d.get("excluded") and d["case"] != exclude:
-            cases[d["case"]] = d
-    stats = {a: Counter() for a in LINES}
-    for d in cases.values():
-        stats[d["action"]][d["outcome"]] += 1
-    ranks = []
-    for a, counts in stats.items():
-        n = counts["won"] + counts["lost"]
-        ranks.append(
-            {
-                "action": a,
-                "won": counts["won"],
-                "lost": counts["lost"],
-                "unknown": counts["unknown"],
-                "score": round((counts["won"] + 2) / (n + 4), 4),
-                "eligible": n >= p["minimum"],
-            }
-        )
-    ranks.sort(key=lambda x: x["score"], reverse=True)
-    eligible = [r for r in ranks if r["eligible"]]
-    specific = [
-        d for d in cases.values() if d["same_contact"] and d["outcome"] != "lost"
-    ]
+    from .effectiveness import evaluate, unique
+
+    selected = unique(mem["samples"], topic, exclude)
+    comparison = evaluate(selected, p["minimum"])
+    ranks = comparison["ranks"]
+    specific = [d for d in selected if d["same_contact"] and d["outcome"] != "lost"]
     action = DEFAULT[topic]
     why = "Default question · limited outcome history"
     habits = Counter(
-        d["action"]
-        for d in cases.values()
-        if d.get("inferred") and d["outcome"] != "lost"
+        d["action"] for d in selected if d.get("inferred") and d["outcome"] == "unknown"
     )
     if (
         habits
@@ -250,9 +229,9 @@ def recommend(mem, text, exclude=None, topic=None):
     ):
         action = favorite[0]
         why = "Repeated owner behavior across distinct deals"
-    if len(eligible) >= 2 and eligible[0]["score"] - eligible[1]["score"] >= 0.1:
-        action = eligible[0]["action"]
-        why = "Outcome history · two or more qualifying strategies"
+    if comparison["leader"]:
+        action = comparison["leader"]
+        why = "Outcome association · persisted on later deals"
     if specific:
         action = max(specific, key=lambda d: d["version"])["action"]
         why = "Most recent operator choice for this contact"
@@ -297,7 +276,8 @@ def recommend(mem, text, exclude=None, topic=None):
         "mode": p["mode"],
         "version": mem["version"],
         "ranks": ranks,
-        "sources": [d["version"] for d in cases.values()],
+        "evidence_checks": comparison["blocks"],
+        "sources": [d["version"] for d in selected],
     }
 
 
@@ -343,6 +323,19 @@ def install_personal(app, room):
         with vault.db() as db:
             db.execute("BEGIN")
             return memory(db, scope(vault, db, call))
+
+    @app.get("/api/personal/{call}/effectiveness")
+    def effectiveness(
+        call: str,
+        topic: Topic = "price",
+        source: Literal["all", "email", "call", "operator", "review"] = "all",
+        days: int = 0,
+    ):
+        from .effectiveness import report
+
+        if days not in (0, 30, 90, 365):
+            raise ValueError("Choose 0, 30, 90 or 365 days")
+        return report(read(call), topic, source, days)
 
     @app.get("/api/personal/{call}")
     def get(call: str):

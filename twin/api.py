@@ -156,6 +156,12 @@ def make_app(room=None, demo=True):
     app.mount("/static", StaticFiles(directory=static), name="static")
     from .overview import overview
 
+    @app.post("/hooks/history")
+    def receive_history(request: Request):
+        from .intake import receive
+
+        return receive(vault, request.state.history)
+
     @app.get("/api/overview")
     def dashboard(call: str | None = None):
         return overview(vault, call)
@@ -164,7 +170,13 @@ def make_app(room=None, demo=True):
     async def authorize(request, call_next):
         path = request.url.path
         token = os.environ.get("TWIN_OPERATOR_TOKEN")
-        if path.startswith("/hooks/"):
+        if path == "/hooks/history":
+            from .intake import authenticate
+
+            failure = await authenticate(request)
+            if failure is not None:
+                return failure
+        elif path.startswith("/hooks/"):
             secret = os.environ.get("TWIN_VAPI_SECRET")
             if not secret or not hmac.compare_digest(
                 request.headers.get("x-twin-token", "").encode(), secret.encode()

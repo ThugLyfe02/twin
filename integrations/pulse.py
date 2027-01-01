@@ -147,12 +147,14 @@ def cycle(vault, call, preview=False):
 
 
 async def supervise(vault, call, stop):
+    from .continuous import scheduled
+
     while not stop.is_set():
         try:
-            await asyncio.to_thread(cycle, vault, call)
-        except (KeyError, ValueError) as error:
+            await asyncio.to_thread(scheduled, vault, call)
+        except (KeyError, ValueError, OSError) as error:
             logging.getLogger(__name__).warning(
-                "History target unavailable (%s). Check consent and TWIN_SYNC_CALL.",
+                "History scan unavailable (%s). Check consent and TWIN_SYNC_CALL.",
                 type(error).__name__,
             )
         try:

@@ -1,0 +1,11 @@
+[Unit]
+Description=Run Twin history every fifteen minutes
+
+[Timer]
+OnCalendar=*-*-* *:00/15:00
+RandomizedDelaySec=20s
+Persistent=true
+Unit=twin-history.service
+
+[Install]
+WantedBy=timers.target

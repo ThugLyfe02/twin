@@ -363,13 +363,21 @@ class System(unittest.TestCase):
                 ],
                 n,
             )
+        first = predict()
+        self.assertEqual(first["action"], "hold")
+        self.assertTrue(any("later" in reason for reason in first["evidence_checks"]))
+        later = [
+            {**examples[i], "key": f"follow-{i}", "when": "2024-03-01"}
+            for i in (0, 1, 5, 6)
+        ]
+        self.client.post(url + "/import", json={"examples": later}).raise_for_status()
         self.assertEqual(predict()["action"], "clarify")
         conflict = [{**examples[0], "key": "new"}, {**examples[0], "reason": "changed"}]
         self.assertEqual(
             self.client.post(url + "/import", json={"examples": conflict}).status_code,
             409,
         )
-        self.assertEqual(len(predict()["sources"]), 10)
+        self.assertEqual(len(predict()["sources"]), 14)
         self.client.post(
             url + "/policy",
             json={"version": 0, "policy": {"rules": {"price": "trade"}, "floor": 7000}},

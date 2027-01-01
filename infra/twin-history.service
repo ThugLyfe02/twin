@@ -1,0 +1,27 @@
+[Unit]
+Description=Twin private history scan
+After=network-online.target
+Wants=network-online.target
+StartLimitIntervalSec=900
+StartLimitBurst=3
+
+[Service]
+Type=oneshot
+User=twin
+Group=twin
+WorkingDirectory=/opt/twin
+EnvironmentFile=/etc/twin/history.env
+Environment=TWIN_DATA=/var/lib/twin
+StateDirectory=twin
+StateDirectoryMode=0700
+ExecStart=/usr/bin/env /opt/twin/.venv/bin/python -m integrations.continuous
+TimeoutStartSec=12min
+Restart=on-failure
+RestartSec=90s
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateDevices=yes
+UMask=0077
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6

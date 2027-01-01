@@ -237,3 +237,52 @@ Set TWIN_SYNC_CALL in the running service environment for automatic startup. The
 ### First personal call
 
 Use the Vapi setup above. Set TWIN_TEST_NUMBER to your own enrolled E.164 phone and TWIN_TEST_CONSENT to a nonsecret reference documenting your opt-in to this AI call and transcription. Use separate operator and webhook secrets. The Overview voice panel lists missing settings without exposing values. Run python -m integrations.selftest to check provider access. Only when ready to ring the enrolled phone, run python -m integrations.selftest --send. The launcher requests one disclosed call capped at 90 seconds and reserves this test once per number in the vault. A submitted response confirms provider acceptance only. Check the phone, provider log and Twin call review for actual completion. Reconcile ambiguous submissions before any retry.
+
+## Which negotiation tactics win?
+
+Open **Overview → Tactic performance**. Filter by topic, channel and time window, then download an aggregate CSV. A case contributes one latest active example per topic. Filtering happens after that selection. The date window uses the example date, updated to the result date where available. Quality counts cover the entire campaign and transport. Historical email and transcript analysis withholds actions on or after the first known close date because the exports have day precision. A later correction changes the label without moving that cutoff. Style counts can still include follow-ups. Reviewed examples and operator-entered outcomes rely on the supplied attribution.
+
+Twin reports raw win rates and nominal 95% Wilson intervals. Ranking smooths each observed rate with two wins and two losses. The outcome recommendation requires two eligible tactics, at least a ten-point smoothed lead, separated intervals, and a lead that survives assigning all unknown results against the candidate. An earlier winner must remain ahead on later records. The cutoff uses the date at the 75th percentile and keeps that whole date in the later group. Each eligible tactic needs two later closes. Channel reversals and disjoint channels block promotion. Explicit preferences, contact history and policy limits retain priority. Filters only affect the report. Unknown outcomes can inform wording and habitual actions, never the win count.
+
+These checks assess historical association. Customer mix, deal size and selection bias can drive apparent differences. Repeated inspection of the same records is not independent validation. Before adopting a playbook, compare allowed tactics prospectively on comparable opportunities, record assignments before outreach and include losses and unresolved deals. Use one durable opportunity key across all sources. Avoid importing a reviewed case again under a different key.
+
+### Continuous operation on Linux
+
+Choose one scheduler. The built-in TWIN_SYNC_CALL worker runs while the app is alive. For an always-on host use the supplied systemd units instead. Use a dedicated unprivileged twin account and group, a read-only application install at /opt/twin with its .venv, and private persistent storage at /var/lib/twin. The web app and scheduler must use the same vault, key, and optional SQLCipher settings. Back up the database and vault key together. Keep exports accessible only to the service account.
+
+1. Put TWIN_SYNC_CALL and the required source settings in /etc/twin/history.env with mode 0600. Use a consented non-rehearsal target. Set TWIN_DATA=/var/lib/twin for both processes. Leave TWIN_SYNC_CALL unset on the web process when using the timer.
+2. Run the preview from the continuous learning instructions before starting the timer. Install infra/twin-history.service and infra/twin-history.timer in /etc/systemd/system. Run systemctl daemon-reload followed by systemctl enable --now twin-history.timer.
+3. Check journalctl -u twin-history.service and python -m integrations.continuous --health with the service environment. The command returns nonzero on unseen, stalled, overdue or degraded scans. Monitor from outside the host to detect complete outages. The timer retries failures and catches up missed runs after reboot. The worker holds a local exclusive file lock and keeps 96 scan summaries. Use a single host and local disk.
+
+### Signed CRM and transcript pushes
+
+Expose POST /hooks/history through HTTPS only. Set TWIN_HISTORY_CALL to the target call ID on the web app (defaults to TWIN_SYNC_CALL). Set TWIN_HISTORY_SECRET to an independent random secret of at least 32 characters in the web and sender secret stores. Do not expose it to browser code. A trusted adapter must verify consent and speaker identity upstream. Sign the exact request bytes. The endpoint accepts up to 500 rows and 1 MiB within five minutes of the sender time. Repeated records are deduplicated. Use stable IDs across push and file feeds.
+
+```python
+import hmac, json, os, time
+import httpx
+
+
+def push(rows):
+    body = json.dumps({"rows": rows}).encode()
+    ts = str(int(time.time()))
+    signature = hmac.digest(
+        os.environ["TWIN_HISTORY_SECRET"].encode(), ts.encode() + b"." + body, "sha256"
+    ).hex()
+    return (
+        httpx.post(
+            os.environ["TWIN_PUBLIC_URL"].rstrip("/") + "/hooks/history",
+            headers={
+                "X-Twin-Time": ts,
+                "X-Twin-Signature": signature,
+                "Content-Type": "application/json",
+            },
+            content=body,
+            timeout=20,
+        )
+        .raise_for_status()
+        .json()
+    )
+```
+
+Use the call and outcome rows from the learning example, adding boolean consented=true to each owner call excerpt. Inspect skipped counts. No audio or email bodies are accepted as separate file attachments. For browser regression checks install Playwright and Chromium in the development environment and run python tests/experience.py after installing the project in editable mode. This uses a disposable synthetic vault.
