@@ -68,6 +68,7 @@ class Policy(Strict):
     priority: Literal["annual revenue", "total value", "cash upfront"] = (
         "annual revenue"
     )
+    adapt: bool = True
     floor: int = Field(0, ge=0, le=10**12)
     discount: int = Field(0, ge=0, le=100)
     months: int = Field(12, ge=1, le=240)
@@ -180,6 +181,16 @@ def memory(db, c):
         }
     for d in samples.values():
         observed.pop((d["call"], d["topic"]), None)
+    from .learning import learn
+
+    inferred, learning = learn(
+        db,
+        c,
+        labels,
+        {(s["call"], s["topic"]) for s in samples.values() if not s["imported"]},
+    )
+    for s in inferred:
+        observed.pop((s["case"], s["topic"]), None)
     samples.update(observed)
     for d in samples.values():
         if not d["imported"] and d["call"] in labels:
@@ -191,7 +202,8 @@ def memory(db, c):
         **current,
         "result": labels.get(c["id"]),
         "versions": versions,
-        "samples": list(samples.values()),
+        "samples": list(samples.values()) + inferred,
+        "learning": learning,
     }
 
 
@@ -226,6 +238,18 @@ def recommend(mem, text, exclude=None, topic=None):
     ]
     action = DEFAULT[topic]
     why = "Default question · limited outcome history"
+    habits = Counter(
+        d["action"]
+        for d in cases.values()
+        if d.get("inferred") and d["outcome"] != "lost"
+    )
+    if (
+        habits
+        and (favorite := habits.most_common(1)[0])[1] >= 3
+        and favorite[1] / habits.total() >= 0.7
+    ):
+        action = favorite[0]
+        why = "Repeated owner behavior across distinct deals"
     if len(eligible) >= 2 and eligible[0]["score"] - eligible[1]["score"] >= 0.1:
         action = eligible[0]["action"]
         why = "Outcome history · two or more qualifying strategies"
@@ -245,11 +269,31 @@ def recommend(mem, text, exclude=None, topic=None):
     if action == "trade" and p["discount"] == 0:
         action = "hold"
         why = "Discount ceiling is zero"
+    profiles = mem.get("learning", {}).get("profiles", {})
+    channel = next(
+        (
+            k
+            for k in ("operator", "call", "email")
+            if profiles.get(k, {}).get("count", 0) >= 3
+        ),
+        None,
+    )
+    line = LINES[action][int(p["style"] == "warm")]
+    if channel and p.get("adapt", True):
+        profile = profiles[channel]
+        markers = profile["markers"]
+        if topic == "price" and action == "hold" and markers.get("alternative", 0) >= 2:
+            line = "Can we look at another option within the current budget?"
+        if profile["sentence_words"] <= 10 and action == "clarify":
+            line = "What matters most here?"
+        if markers.get("acknowledge", 0) * 2 >= profile["count"]:
+            line = "I appreciate that. " + line
     return {
+        "style_source": channel if p.get("adapt", True) else None,
         "action": action,
         "why": why,
         "topic": topic,
-        "line": LINES[action][int(p["style"] == "warm")],
+        "line": line,
         "mode": p["mode"],
         "version": mem["version"],
         "ranks": ranks,
@@ -305,10 +349,11 @@ def install_personal(app, room):
         m = read(call)
         held = [s for s in m["samples"] if not s.get("excluded")]
         # Chronological replay excludes the target case and later labels.
-        seen = []
+        ordered = sorted(held, key=lambda x: (x["when"], x["version"]))
+        seen = ordered[:-100]
         replay = []
-        for s in sorted(held, key=lambda x: (x["when"], x["version"])):
-            prior = {**m, "samples": seen}
+        for s in ordered[-100:]:
+            prior = {**m, "samples": seen, "learning": {}}
             prediction = recommend(prior, "", s["case"], s["topic"])
             replay.append(
                 {

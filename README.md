@@ -186,3 +186,30 @@ Select a consented session and open **Campaign → My Twin**. Policies, decision
 15. **Policy rollback** restores a prior configuration as a new signed event. Stale edits are rejected. Revoking the underlying session removes its contributions from future decisions, including policies and imports attached to it.
 
 The engine rebuilds decisions from the current vault on each applicable turn. No model weights are updated. Reviewed excerpts still take precedence over personalized follow-ups. Test with representative objections and compare the proposed responses with your own before activating a policy. Use a separate campaign for each materially different product or negotiation role.
+
+## Learning from your history
+
+Open **My Twin** in a consented session. Preview a JSON export, inspect the counts, then import. Explain a decision before and after excluding a source to see its effect. Restore the source to include it again. Exclusion preserves the audit record. Use the same campaign and transport for the sessions that should share evidence.
+
+```json
+[
+  {"kind":"email","speaker":"owner","id":"mail-01","date":"2025-01-01","deal":"D1","text":"Thanks for the update. Could you clarify the budget?"},
+  {"kind":"call","speaker":"owner","id":"turn-01","date":"2025-01-02","deal":"D1","text":"Could we trade a discount for annual payment?"},
+  {"kind":"outcome","date":"2025-01-04","deal":"D1","outcome":"won"}
+]
+```
+
+Use unique IDs and stable deal keys. Export CRM outcomes as CSV with headers kind,date,deal,outcome. Use won, lost or unknown. Correct an outcome with a later dated row. Check unmatched outcomes before relying on rankings. For diarized JSON supply recording_id, owner_speaker, date, deal and segments containing speaker and text. Verify the speaker once per recording. Raw audio needs transcription first.
+
+Run these in the app environment with the same private TWIN_DATA. Replace CALL_ID and paths. Keep exports outside Git.
+
+```sh
+python -m twin.learning CALL_ID /private/exports --owner me@example.com --preview
+python -m twin.learning CALL_ID /private/exports --owner me@example.com --watch
+python -m integrations.history_sync CALL_ID --preview
+python -m integrations.history_sync CALL_ID --watch
+```
+
+The folder watcher checks every minute. Use sent EML or MBOX files with your exact sender address. The Gmail watcher checks Sent every 15 minutes while running. Use Gmail read-only OAuth and inject TWIN_GMAIL_REFRESH_TOKEN, TWIN_GMAIL_CLIENT_ID and TWIN_GMAIL_CLIENT_SECRET through your service secret manager. For a short run use TWIN_GMAIL_ACCESS_TOKEN instead. Use --query and --limit to control the sample. Preview first. Repeated IDs are deduplicated. Changed content under the same ID stops import. The importer processes raw text locally on the Twin server and saves derived features and keyed identifiers. Original exports and existing Twin transcripts retain their own storage policies.
+
+Twin separates email style from speech and excludes assistant turns from native learning. English rules estimate topics, actions and wording habits. Quoted replies, aliases and ambiguous language can cause mistakes. Three distinct non-lost examples agreeing at least 70% can guide a default. Unknown results count as behavior only. Outcome rankings, contact history, explicit preferences and commitment checks can override defaults. Replay shows up to 100 recent examples with earlier history and current policy. It is a diagnostic, not a causal estimate of sales lift. Keep suggestions in review until you have checked them against fresh decisions and verified losses as well as wins. This does not train a voice model or grant permission to send or sign.

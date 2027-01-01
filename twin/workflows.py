@@ -108,6 +108,29 @@ def close_drafts(vault, db, call, outcome):
         if items
         else " No confirmed next steps."
     )
+    from .personal import memory
+
+    context = memory(db, call)
+    profile = context["learning"]["profiles"].get("email", {})
+    email = summary
+    if (
+        profile.get("count", 0) >= 3
+        and context["policy"].get("adapt", True)
+        and context["policy"]["mode"] != "paused"
+    ):
+        markers = profile["markers"]
+        greeting = (
+            "Thanks for your time."
+            if markers.get("acknowledge", 0) * 2 >= profile["count"]
+            else "Following up on our conversation."
+        )
+        steps = " ".join(text for _, text in notes)
+        closing = (
+            "Feel free to let me know if I missed anything."
+            if markers.get("soft close", 0) >= 2
+            else "Does that match your understanding?"
+        )
+        email = " ".join(x for x in (greeting, steps, closing) if x)
     channels = ["crm", "email"] + (["calendar"] if items else [])
     configured = {s.strip() for s in os.getenv("TWIN_AUTO_QUEUE", "").split(",")}
     for channel in channels:
@@ -117,7 +140,7 @@ def close_drafts(vault, db, call, outcome):
             "id": key,
             "call": call["id"],
             "channel": channel,
-            "body": summary,
+            "body": email if channel == "email" and not submit else summary,
             "attempts": 0,
             "at": now(),
             "state": "queued" if submit else "draft",

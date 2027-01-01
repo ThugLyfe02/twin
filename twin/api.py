@@ -534,4 +534,7 @@ def make_app(room=None, demo=True):
     from .personal import install_personal
 
     install_personal(app, room)
+    from .learning import routes
+
+    routes(app, room)
     return app

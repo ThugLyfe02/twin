@@ -19,6 +19,7 @@ async function personalPage() {
     field(key, label, { options, value });
   const num = (key, label, min, max) =>
     field(key, label, { type: "number", min, max, value: p[key] });
+  historyPanel(m, path, update);
   const profile = panel(
     "Negotiation policy",
     control("Edit policy", () =>
@@ -124,7 +125,11 @@ async function personalPage() {
       item(
         results,
         r.action + " · " + r.line,
-        r.why + " · " + r.topic + (r.rate_source ? " · " + r.rate_source : ""),
+        r.why +
+          " · " +
+          r.topic +
+          (r.style_source ? " · wording from " + r.style_source : "") +
+          (r.rate_source ? " · " + r.rate_source : ""),
       );
       const grid = node("div");
       results.append(grid);
