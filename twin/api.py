@@ -138,11 +138,27 @@ def make_app(room=None, demo=True):
     async def lifespan(app):
         if demo and room.knowledge.pack.get("sample"):
             await asyncio.to_thread(seed, room)
-        yield
-        await asyncio.gather(*list(rehearsals), return_exceptions=True)
+        stop = asyncio.Event()
+        worker = None
+        if target := os.getenv("TWIN_SYNC_CALL"):
+            from integrations.pulse import supervise
+
+            worker = asyncio.create_task(supervise(vault, target, stop))
+        try:
+            yield
+        finally:
+            stop.set()
+            if worker:
+                await worker
+            await asyncio.gather(*list(rehearsals), return_exceptions=True)
 
     app = FastAPI(title="Twin / session room", lifespan=lifespan)
     app.mount("/static", StaticFiles(directory=static), name="static")
+    from .overview import overview
+
+    @app.get("/api/overview")
+    def dashboard(call: str | None = None):
+        return overview(vault, call)
 
     @app.middleware("http")
     async def authorize(request, call_next):

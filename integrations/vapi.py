@@ -92,6 +92,8 @@ async def batch(room, manifest, send, client=None):
             :32
         ]
         body = payload(id, p["number"], base, token, phone, voice)
+        if campaign == "owner-voice-check-v1":
+            body["assistant"]["maxDurationSeconds"] = 90
         room.vault.create(p["name"], p["number"], campaign, "vapi", id=id)
         room.vault.event(
             id,

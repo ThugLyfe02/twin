@@ -1,0 +1,320 @@
+:root {
+  --paper: #f6f7fc;
+  --ink: #181b32;
+  --muted: #646980;
+  --line: #e5e6ef;
+  --dark: #101329;
+  --accent: #ada1ff;
+}
+.rail {
+  background: linear-gradient(160deg, #191a39, #0b1022);
+}
+.nav.active,
+.nav:hover {
+  background: #35335f;
+  color: white;
+}
+.nav,
+.railfoot,
+.railfoot small {
+  color: #c2c4dd;
+}
+.nav.active span,
+.slash {
+  color: #baacff;
+}
+button.primary {
+  background: #5c48dd;
+  border-color: #5440da;
+}
+button.primary:hover {
+  background: #4731c7;
+}
+.avatar {
+  background: #eae7ff;
+  border-color: #dfdbff;
+  color: #4731aa;
+}
+#overviewView {
+  font-family: Inter, "Segoe UI", Arial, sans-serif;
+}
+.pulseHero {
+  position: relative;
+  isolation: isolate;
+  border-radius: 21px;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 72% 64%, #343387, transparent 48%),
+    linear-gradient(120deg, #11142d, #1c1644 60%, #121731);
+  color: white;
+}
+#spectra {
+  position: absolute;
+  right: 0;
+  top: 0;
+  width: 76%;
+  height: 100%;
+  z-index: -1;
+}
+.pulseCopy {
+  padding: 32px 3.4%;
+}
+.eyebrow {
+  font: 600 11px var(--mono);
+  letter-spacing: 1.7px;
+  color: #cac5ff;
+}
+.eyebrow i {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 9px;
+  background: #82ece1;
+  box-shadow: 0 0 12px #53e7ea;
+  margin-right: 5px;
+}
+.pulseHero h2 {
+  font-size: clamp(40px, 4vw, 66px);
+  letter-spacing: -0.055em;
+  color: white;
+  margin: 14px 0 4px;
+}
+#profileCaption {
+  font-size: 14px;
+  color: #d5d5ee;
+  margin-bottom: 25px;
+}
+.pulseHero button {
+  padding: 11px 16px;
+  border: 1px solid #ffffff45;
+  border-radius: 10px;
+}
+#voiceCheck {
+  background: #ffffff14;
+  color: white;
+  margin-left: 6px;
+}
+#voiceCheck:hover {
+  background: #524596;
+}
+.pulseToolbar,
+.pulseLine {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.pulseToolbar {
+  margin: 26px 0 15px;
+}
+.pulseToolbar h2 {
+  font-size: 20px;
+  letter-spacing: -0.6px;
+}
+.pulseToolbar select {
+  max-width: 55%;
+  font-size: 13px;
+  border: 1px solid var(--line);
+  padding: 9px;
+  background: white;
+  border-radius: 9px;
+  color: var(--ink);
+}
+#pulseStats,
+.pulseGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 16px;
+}
+#overviewView article {
+  background: white;
+  border: 1px solid var(--line);
+  padding: 22px;
+  border-radius: 16px;
+  box-shadow: 0 4px 10px #24245a04;
+  min-width: 0;
+}
+#pulseStats article {
+  color: var(--muted);
+  font-weight: 500;
+  font-size: 13px;
+}
+#pulseStats strong {
+  display: block;
+  color: var(--ink);
+  font-size: 32px;
+  margin-top: 9px;
+  letter-spacing: -1px;
+}
+#pulseStats i {
+  float: right;
+  font: 23px Arial;
+  border-radius: 12px;
+  background: #efeaff;
+  color: #6c4ce7;
+  width: 40px;
+  text-align: center;
+  line-height: 40px;
+}
+#pulseStats article:nth-child(2) i {
+  color: #037f88;
+  background: #dcf8f6;
+}
+#pulseStats article:nth-child(3) i {
+  color: #2864cc;
+  background: #e7efff;
+}
+#pulseStats article:nth-child(4) i {
+  color: #bf5f34;
+  background: #fff0e3;
+}
+.pulseGrid {
+  grid-template-columns: 1.15fr 1fr;
+}
+#overviewView h3 {
+  font-size: 17px;
+  letter-spacing: -0.35px;
+  text-transform: none;
+  margin: 0;
+}
+#overviewView article .pulseToolbar {
+  margin-top: 0;
+}
+.pulseLine {
+  font-size: 13px;
+  color: #565c77;
+  min-height: 36px;
+  text-transform: capitalize;
+}
+.pulseLine b {
+  color: var(--ink);
+}
+.pulseGrid h3 {
+  padding-bottom: 12px;
+}
+#patterns span {
+  width: 87px;
+}
+#patterns progress {
+  flex: 1;
+  min-width: 0;
+  height: 9px;
+  appearance: none;
+  border: none;
+}
+progress::-webkit-progress-bar {
+  background: #f0eff8;
+  border-radius: 9px;
+}
+progress::-webkit-progress-value {
+  background: linear-gradient(90deg, #6252ec, #b59aff);
+  border-radius: 9px;
+}
+#patterns b {
+  min-width: 26px;
+  text-align: right;
+}
+.pulseGrid small {
+  color: var(--muted);
+  display: block;
+  margin-top: 10px;
+}
+#feedHealth .pulseLine {
+  min-height: 48px;
+}
+#feedHealth .pulseLine small {
+  margin: 0;
+  background: #f3f4f9;
+  border-radius: 15px;
+  padding: 6px 10px;
+  font-size: 11px;
+}
+#feedHealth small.synced {
+  color: #13755d;
+  background: #e0f9ec;
+}
+#evidenceRows .pulseLine {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr 1fr 1fr;
+  border-top: 1px solid var(--line);
+  min-height: 44px;
+}
+#evidenceRows time {
+  text-align: right;
+}
+#voiceSheet {
+  line-height: 1.6;
+}
+#needed {
+  font: 13px/1.6 var(--mono);
+}
+#voiceSheet form {
+  margin-top: 20px;
+}
+@media (max-width: 1150px) {
+  #pulseStats i {
+    width: 30px;
+    font-size: 18px;
+    line-height: 30px;
+  }
+  #overviewView article {
+    padding: 16px;
+  }
+}
+@media (max-width: 950px) {
+  #pulseStats {
+    grid-template-columns: 1fr 1fr;
+  }
+  .pulseGrid {
+    grid-template-columns: 1fr;
+  }
+  .rail nav {
+    flex-wrap: wrap;
+  }
+}
+@media (max-width: 650px) {
+  #spectra {
+    width: 100%;
+    opacity: 0.55;
+    mask-image: linear-gradient(90deg, transparent, #000);
+  }
+  .pulseToolbar h2 {
+    font-size: 16px;
+  }
+  .pulseCopy {
+    padding: 26px 15px;
+  }
+  .pulseHero button {
+    padding: 10px;
+  }
+  .pulseLine {
+    font-size: 12px;
+    gap: 6px;
+  }
+  #evidenceRows .pulseLine {
+    grid-template-columns: 1fr 1fr;
+    padding: 10px 0;
+  }
+  #evidenceRows span:nth-child(2) {
+    text-align: right;
+  }
+  #pulseStats {
+    gap: 9px;
+  }
+  #pulseStats i {
+    display: none;
+  }
+}
+@media (max-width: 600px) {
+  .rail nav {
+    flex-wrap: nowrap;
+    overflow: auto;
+    width: 100%;
+    scrollbar-width: thin;
+  }
+  .rail .nav {
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+}

@@ -7,7 +7,7 @@ const state = {
   ticket: 0,
   busy: false,
   token: sessionStorage.getItem("twinToken") || "",
-  view: "room",
+  view: "overview",
   client: null,
 };
 
@@ -757,17 +757,19 @@ $("auditBtn").onclick = run(async () => {
 function setView(v) {
   state.view = v;
   const title = {
+    overview: "Overview",
     room: "Session room",
     library: "Source library",
     review: "Call review",
     desk: "Campaign",
   }[v];
   $("title").textContent = $("crumb").textContent = title;
-  for (const p of ["room", "library", "review", "desk"])
+  for (const p of ["overview", "room", "library", "review", "desk"])
     $(p + "View").hidden = p !== v;
   document
     .querySelectorAll(".nav")
     .forEach((n) => n.classList.toggle("active", n.dataset.view === v));
+  if (v === "overview") run(loadOverview)();
   if (v === "desk") run(loadDesk)();
   if (v === "library") run(library)();
 }
@@ -815,6 +817,7 @@ async function poll() {
   }
 }
 setInterval(updateTimer, 250);
+setView("overview");
 poll();
 
 $("pdfBtn").onclick = () =>

@@ -6,6 +6,8 @@
     <meta name="theme-color" content="#162626" />
     <title>Twin · Session room</title>
     <link rel="stylesheet" href="/static/room.css" />
+    <link rel="stylesheet" href="/static/overview.css" />
+    <script defer src="/static/overview.js"></script>
     <script defer src="/static/room.js"></script>
     <script defer src="/static/desk.js"></script>
     <script defer src="/static/learning.js"></script>
@@ -20,8 +22,10 @@
         twin<span class="slash">/</span>
       </div>
       <nav aria-label="Workspace">
-        <button data-view="room" class="nav active">
-          <span>◉</span>Session room</button
+        <button data-view="overview" class="nav active">
+          <span>⊞</span>Overview
+        </button>
+        <button data-view="room" class="nav"><span>◉</span>Session room</button
         ><button data-view="library" class="nav">
           <span>▤</span>Source library</button
         ><button data-view="review" class="nav">
@@ -48,6 +52,57 @@
           </div>
         </div>
         <div id="notice" role="status" hidden></div>
+        <section id="overviewView">
+          <div class="pulseHero">
+            <canvas id="spectra" aria-hidden="true"></canvas>
+            <div class="pulseCopy">
+              <div class="eyebrow"><i></i> PERSONAL INTELLIGENCE</div>
+              <h2>My Twin</h2>
+              <div id="profileCaption">Reading local history…</div>
+              <button id="inspectMemory">Explore memory &nbsp; →</button>
+              <button id="voiceCheck">◉ &nbsp; Voice test</button>
+            </div>
+          </div>
+          <div class="pulseToolbar">
+            <h2>Learning overview</h2>
+            <select aria-label="Learning session" id="pulseSession"></select>
+          </div>
+          <div id="pulseStats"></div>
+          <div class="pulseGrid">
+            <article>
+              <h3>Negotiation patterns</h3>
+              <div id="patterns"></div>
+            </article>
+            <article>
+              <h3>Source health</h3>
+              <div id="feedHealth"></div>
+            </article>
+          </div>
+          <article>
+            <div class="pulseToolbar">
+              <h3>Recent evidence</h3>
+              <select id="filterEvidence" aria-label="Filter recent evidence">
+                <option value="">All sources</option>
+                <option value="email">Email</option>
+                <option value="call">Transcript</option>
+                <option value="operator">Operator</option>
+                <option value="outcome">Deal result</option>
+              </select>
+            </div>
+            <div id="evidenceRows"></div>
+          </article>
+          <dialog id="voiceSheet">
+            <h2>Personal voice test</h2>
+            <p id="voiceState"></p>
+            <div id="needed"></div>
+            <p>
+              Use your enrolled ElevenLabs voice and your own phone. Run the
+              private launcher on the server to verify access before dialing.
+            </p>
+            <code>python -m integrations.selftest</code>
+            <form method="dialog"><button>Close</button></form>
+          </dialog>
+        </section>
         <section id="deskView" hidden>
           <div class="panel card">
             <div class="cardtop">
@@ -59,7 +114,7 @@
           </div>
           <div id="deskContent"></div>
         </section>
-        <section id="roomView">
+        <section id="roomView" hidden>
           <div class="metrics">
             <div>
               <span class="micro">Open lines</span

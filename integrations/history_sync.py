@@ -14,7 +14,7 @@ from twin.runtime import open_room
 BASE = "https://gmail.googleapis.com/gmail/v1/users/me"
 
 
-def gmail_rows(client, query, limit):
+def gmail_rows(client, query, limit, known=None):
     profile = client.get(BASE + "/profile").raise_for_status().json()
     params = {"labelIds": "SENT", "q": query, "maxResults": min(100, limit)}
     seen = set()
@@ -24,6 +24,10 @@ def gmail_rows(client, query, limit):
             if ref["id"] in seen:
                 continue
             seen.add(ref["id"])
+            if known and known(ref["id"]):
+                if len(seen) >= limit:
+                    return
+                continue
             msg = (
                 client.get(BASE + "/messages/" + ref["id"], params={"format": "raw"})
                 .raise_for_status()

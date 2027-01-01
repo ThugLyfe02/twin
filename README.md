@@ -213,3 +213,27 @@ python -m integrations.history_sync CALL_ID --watch
 The folder watcher checks every minute. Use sent EML or MBOX files with your exact sender address. The Gmail watcher checks Sent every 15 minutes while running. Use Gmail read-only OAuth and inject TWIN_GMAIL_REFRESH_TOKEN, TWIN_GMAIL_CLIENT_ID and TWIN_GMAIL_CLIENT_SECRET through your service secret manager. For a short run use TWIN_GMAIL_ACCESS_TOKEN instead. Use --query and --limit to control the sample. Preview first. Repeated IDs are deduplicated. Changed content under the same ID stops import. The importer processes raw text locally on the Twin server and saves derived features and keyed identifiers. Original exports and existing Twin transcripts retain their own storage policies.
 
 Twin separates email style from speech and excludes assistant turns from native learning. English rules estimate topics, actions and wording habits. Quoted replies, aliases and ambiguous language can cause mistakes. Three distinct non-lost examples agreeing at least 70% can guide a default. Unknown results count as behavior only. Outcome rankings, contact history, explicit preferences and commitment checks can override defaults. Replay shows up to 100 recent examples with earlier history and current policy. It is a diagnostic, not a causal estimate of sales lift. Keep suggestions in review until you have checked them against fresh decisions and verified losses as well as wins. This does not train a voice model or grant permission to send or sign.
+
+## Overview and continuous learning
+
+Open Overview to inspect saved evidence, filter the most recent 30 records, check sync health or enter My Twin via Explore memory. The waveform is decorative. Linked deals count distinct cases with a known result in the decision examples. The win rate excludes unknown outcomes and shows a dash without labels. It measures the selected evidence sample only. A session selector chooses a campaign and transport. Sync reports belong to the specific worker target. Dashboard data refreshes every 15 seconds. A successful scan older than 30 minutes is overdue.
+
+### Run one sync worker
+
+Use a private runtime secret manager or load the ignored owner-only .env file into the server environment. The app does not load that file automatically. Configure only the sources you want. Use a dedicated consented session in your personal campaign. Find its full ID in the authenticated /api/state calls list. Never point this worker at a synthetic session.
+
+- Set TWIN_IMPORT_DIR to a dedicated private directory. Publish completed files by atomic rename. Use transcript JSON and outcome CSV as described above. Set TWIN_OWNER_EMAIL for EML or MBOX. A bad file is isolated so other files can still import. File removal does not erase learned history. Use My Twin to exclude records.
+- For Gmail use the read-only settings above. TWIN_GMAIL_QUERY overrides the default 30-day negotiation query. Each scan considers up to 1,000 matching Sent IDs and skips known message bodies. For larger mailboxes backfill with narrower queries or MBOX.
+- For HubSpot use a private app token with crm.objects.deals.read in TWIN_HUBSPOT_TOKEN. The worker pages through deals and reads closed results with a close date. Use custom text property twin_deal_id for the exact Gmail thread ID or transcript deal key. Otherwise the key is hubspot: followed by the HubSpot record ID. Unknown states are skipped. Later dated outcomes supersede earlier ones. Same-day conflicting labels require reconciliation. Reopening a deal does not remove its previous result automatically.
+
+```sh
+python -m integrations.pulse CALL_ID --preview
+export TWIN_SYNC_CALL=CALL_ID
+python -m twin serve
+```
+
+Set TWIN_SYNC_CALL in the running service environment for automatic startup. The worker runs immediately and waits 15 minutes after each scan. Keep one server process per vault. For a separate process leave TWIN_SYNC_CALL unset and use python -m integrations.pulse CALL_ID --watch instead. Keep the worker running on persistent storage. Check source failures and unmatched outcomes before relying on learned strategies. Native consented operator turns update on read without a worker. Provider and assistant speech are not examples of your own voice.
+
+### First personal call
+
+Use the Vapi setup above. Set TWIN_TEST_NUMBER to your own enrolled E.164 phone and TWIN_TEST_CONSENT to a nonsecret reference documenting your opt-in to this AI call and transcription. Use separate operator and webhook secrets. The Overview voice panel lists missing settings without exposing values. Run python -m integrations.selftest to check provider access. Only when ready to ring the enrolled phone, run python -m integrations.selftest --send. The launcher requests one disclosed call capped at 90 seconds and reserves this test once per number in the vault. A submitted response confirms provider acceptance only. Check the phone, provider log and Twin call review for actual completion. Reconcile ambiguous submissions before any retry.
